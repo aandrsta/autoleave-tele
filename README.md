@@ -37,7 +37,7 @@ pip install telethon
 ## Cara Pakai
 
 ```bash
-python leavr_group.py
+python leave_group.py
 ```
 
 ### Mode 1: Scan GRUP

@@ -2,7 +2,8 @@ from datetime import datetime, timedelta
 import asyncio
 
 from telethon import TelegramClient
-from telethon.tl.functions.messages import GetFullChatRequest
+from telethon.tl.functions.contacts import BlockRequest
+from telethon.tl.functions.messages import DeleteHistoryRequest, GetFullChatRequest
 from telethon.tl.types import Chat, Channel, ChatParticipantsForbidden
 
 # ======================
@@ -26,6 +27,9 @@ SKIP_KEYWORDS = ['urgent', 'important', 'family']
 
 # ID resmi Telegram Service Notifications (dilindungi agar tidak terhapus)
 TELEGRAM_SERVICE_ID = 777000
+
+# Otomatis block bot saat menghapus chat bot (setara "Stop and block bot")
+BLOCK_BOT_ON_DELETE = True
 
 client = TelegramClient(SESSION_NAME, api_id, api_hash)
 
@@ -298,6 +302,29 @@ def select_items_to_process(display_items, mode, scan_type):
     return list(display_items), []
 
 
+async def delete_dialog_thoroughly(item):
+    """Leave a group/channel or delete full private/bot chat history until offset == 0."""
+    type_label = item.get('type_label')
+    if type_label in (None, 'GRUP', 'CHANNEL'):
+        await client.delete_dialog(item['id'])
+        return
+
+    input_peer = await client.get_input_entity(item['id'])
+    if type_label == 'BOT' and BLOCK_BOT_ON_DELETE:
+        await client(BlockRequest(input_peer))
+
+    while True:
+        result = await client(DeleteHistoryRequest(
+            peer=input_peer,
+            max_id=0,
+            just_clear=False,
+            revoke=False,
+        ))
+        if not getattr(result, 'offset', 0):
+            break
+        await asyncio.sleep(0.5)
+
+
 async def execute_dialog_deletion(final_items, action_label):
     """Delete/leave each dialog in final_items with rate-limit delay."""
     print("\n" + "=" * 60)
@@ -312,7 +339,7 @@ async def execute_dialog_deletion(final_items, action_label):
     for i, item in enumerate(final_items, 1):
         try:
             print(f"[{i}/{len(final_items)}] {action_label} -> {item['name']}")
-            await client.delete_dialog(item['id'])
+            await delete_dialog_thoroughly(item)
             success_count += 1
             await asyncio.sleep(DELAY)
         except Exception as e:

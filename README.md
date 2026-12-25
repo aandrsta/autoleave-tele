@@ -28,7 +28,7 @@ pip install telethon
 
 4. **Edit konfigurasi**
    
-   Buka file `leave_group.py` dan isi:
+   Buka file `main.py` dan isi:
    ```python
    api_id = YOUR_API_ID
    api_hash = "YOUR_API_HASH"
@@ -37,7 +37,7 @@ pip install telethon
 ## Cara Pakai
 
 ```bash
-python leavr_group.py
+python main.py
 ```
 
 ### Mode 1: Scan GRUP
@@ -61,6 +61,21 @@ python leavr_group.py
 3. Maksimal 30 channel pertama akan ditampilkan
 4. Input nomor yang mau **dikecualikan** (tidak di-leave)
 5. Konfirmasi untuk mulai proses leave
+
+### Mode 3: Scan SEMUA CHAT (Grup, Channel, Private, Bot — Pilih & Hapus)
+
+1. Pilih mode **3** saat diminta
+2. Bot akan scan **semua chat** (Grup, Channel, Private Chat, Bot, dan Deleted Account), otomatis melewati Saved Messages, notifikasi resmi Telegram (`777000`), dan keyword yang di-skip
+3. Maksimal 30 chat pertama akan ditampilkan lengkap dengan label tipe (`[GRUP]`, `[CHANNEL]`, `[PRIVATE]`, `[BOT]`, `[DELETED]`) dan tanggal chat terakhir
+4. Input nomor chat yang **ingin dihapus** (contoh: `1,3,5-8`, `all` untuk semua, atau kosongkan untuk batal)
+5. Konfirmasi untuk mulai proses hapus chat (untuk grup/channel, menghapus chat dari daftar sekaligus leave)
+
+### Mode 4: Auto Hapus DELETED ACCOUNT
+
+1. Pilih mode **4** saat diminta
+2. Bot akan scan semua private chat dengan akun yang sudah terhapus (`Deleted Account`)
+3. Daftar akun terhapus yang ditemukan akan ditampilkan
+4. Konfirmasi untuk otomatis menghapus semua chat Deleted Account tersebut
 
 ### Format Input Pengecualian
 
